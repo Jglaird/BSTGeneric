@@ -148,7 +148,13 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
 
     private void inOrderList(Treeable<E> start, List<E> listOfNodes)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (start == null)
+        {
+            return;
+        }
+        inOrderList(start.getLeft(), listOfNodes);
+        listOfNodes.add(start.getValue());
+        inOrderList(start.getRight(), listOfNodes);
     }
 
     public ArrayList<E> preOrderList()
@@ -160,7 +166,13 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
 
     private void preOrderList(Treeable<E> start, ArrayList<E> listOfNodes)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (start == null)
+        {
+            return;
+        }
+        listOfNodes.add(start.getValue());
+        preOrderList(start.getLeft(), listOfNodes);
+        preOrderList(start.getRight(), listOfNodes);
     }
 
     public ArrayList<E> postOrderList()
@@ -168,12 +180,17 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         ArrayList<E> listOfNodes = new ArrayList<E>();
         postOrderList(rootNode, listOfNodes);
         return listOfNodes;
-
     }
 
-    private void postOrderList(Treeable start, ArrayList<E> listOfNodes)
+    private void postOrderList(Treeable<E> start, ArrayList<E> listOfNodes)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (start == null)
+        {
+            return;
+        }
+        postOrderList(start.getLeft(), listOfNodes);
+        postOrderList(start.getRight(), listOfNodes);
+        listOfNodes.add(start.getValue());
     }
 
     public ArrayList<E> levelOrderList()
@@ -290,14 +307,34 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
     public ArrayList<E> range(E lowBound, E highBound)
     {
         ArrayList<E> resultList = new ArrayList<E>();
+        if (lowBound == null || highBound == null || lowBound.compareTo(highBound) > 0)
+        {
+            return resultList;
+        }
         Treeable<E> start = rootNode;
         range(start, lowBound, highBound, resultList);
         return resultList;
-    }        
+    }
 
     private void range(Treeable<E> start, E lowBound, E highBound, ArrayList<E> listOfNodes)
-    {    
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");        
+    {
+        if (start == null)
+        {
+            return;
+        }
+        E value = start.getValue();
+        if (value.compareTo(lowBound) > 0)
+        {
+            range(start.getLeft(), lowBound, highBound, listOfNodes);
+        }
+        if (value.compareTo(lowBound) >= 0 && value.compareTo(highBound) <= 0)
+        {
+            listOfNodes.add(value);
+        }
+        if (value.compareTo(highBound) < 0)
+        {
+            range(start.getRight(), lowBound, highBound, listOfNodes);
+        }
     }
 
     public String pathToNode(E i)
@@ -336,5 +373,21 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
     public E maxValue()
     {
         throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+    }
+
+    private void inOrderTraversal(List<E> elements, Treeable<E> node){
+        if(node == null){
+            return;
+        }
+
+        inOrderTraversal(elements, node.getLeft());
+        elements.add(node.getValue());
+        inOrderTraversal(elements,node.getRight());
+    }
+
+    public List<E> inOrderTraversal(){
+        List<E> elements = new ArrayList<E>();
+        inOrderTraversal(elements,rootNode);
+        return elements;
     }
 }
