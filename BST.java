@@ -134,6 +134,10 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
     //returns parent BstNode of given BstNode.
     private Treeable<E> parentOf(Treeable<E> child)
     {
+        if (child == null)
+        {
+            return null;
+        }
         Treeable<E> currentNode = rootNode;
         Treeable<E> parent = null;
         while(currentNode != null)
@@ -156,7 +160,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
 
     public int height()
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        return calculateLevelsFrom(rootNode) - 1;
     }
 
     public int calculateLevels()
@@ -246,7 +250,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         return levelOrder;
     }
 
-    private void addLevelToLevelOrderList(ArrayList<E> levelOrder, Treeable start, int distanceToGo)
+    private void addLevelToLevelOrderList(ArrayList<E> levelOrder, Treeable<E> start, int distanceToGo)
     {
         if (start == null)
         {
@@ -254,7 +258,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
                 levelOrder.add(null);
         }
         else if (distanceToGo == 0)
-            levelOrder.add((E)(start.getValue()));
+            levelOrder.add(start.getValue());
         else if (distanceToGo > 0)
         {
             addLevelToLevelOrderList(levelOrder, start.getLeft(), distanceToGo-1);
@@ -298,8 +302,12 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         traverseAndPrint(rootNode);
     }
 
-    public void traverseAndPrint(Treeable currentNode )
+    public void traverseAndPrint(Treeable<E> currentNode )
     {
+        if (currentNode == null)
+        {
+            return;
+        }
         System.out.print("data = " + currentNode.getValue());
 
         if(currentNode.getLeft() == null)
@@ -326,17 +334,32 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
             traverseAndPrint(currentNode.getRight());
     }
 
-    public boolean isBalanced(){
+    public boolean isBalanced()
+    {
         return isBalanced(rootNode);
     }
 
-    private boolean isBalanced(Treeable currentNode){
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+    private boolean isBalanced(Treeable<E> currentNode)
+    {
+        if (currentNode == null)
+        {
+            return true;
+        }
+
+        int leftLevels = calculateLevelsFrom(currentNode.getLeft());
+        int rightLevels = calculateLevelsFrom(currentNode.getRight());
+
+        if (Math.abs(leftLevels - rightLevels) > 1)
+        {
+            return false;
+        }
+
+        return isBalanced(currentNode.getLeft()) && isBalanced(currentNode.getRight());
     }
     //returns true if given element is found
     public boolean contains(E i)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        return findNode(i) != null;
     }
 
     //returns the BstNode that contains a given value, or unll if no such BstNode exists
@@ -401,13 +424,49 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
 
     public String pathToNode(E i)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (i == null || rootNode == null)
+        {
+            return "";
+        }
+        StringBuilder path = new StringBuilder();
+        Treeable<E> current = rootNode;
+        while (current != null)
+        {
+            if (path.length() > 0)
+            {
+                path.append(" -> ");
+            }
+            path.append(current.getValue());
+            int cmp = i.compareTo(current.getValue());
+            if (cmp == 0)
+            {
+                return path.toString();
+            }
+            else if (cmp < 0)
+            {
+                current = current.getLeft();
+            }
+            else
+            {
+                current = current.getRight();
+            }
+        }
+        return "";
     }
 
     //return the number of nodes in the BST
     public int size()
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        return sizeFrom(rootNode);
+    }
+
+    private int sizeFrom(Treeable<E> currentNode)
+    {
+        if (currentNode == null)
+        {
+            return 0;
+        }
+        return 1 + sizeFrom(currentNode.getLeft()) + sizeFrom(currentNode.getRight());
     }
 
     public void rebalance()
@@ -424,17 +483,49 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
     //adds the values from ArrayList<E> values starting at position start and going to position end, to the BST
     private void bstFromList(ArrayList<E> values, int start, int end)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (values == null || start > end)
+        {
+            return;
+        }
+
+        int mid = (start + end) / 2;
+        addNode(values.get(mid));
+
+        if (start == end)
+        {
+            return;
+        }
+
+        bstFromList(values, start, mid - 1);
+        bstFromList(values, mid + 1, end);
     }
 
     public E minValue()
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (rootNode == null)
+        {
+            return null;
+        }
+        Treeable<E> current = rootNode;
+        while (current.getLeft() != null)
+        {
+            current = current.getLeft();
+        }
+        return current.getValue();
     }
 
     public E maxValue()
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (rootNode == null)
+        {
+            return null;
+        }
+        Treeable<E> current = rootNode;
+        while (current.getRight() != null)
+        {
+            current = current.getRight();
+        }
+        return current.getValue();
     }
 
     private void inOrderTraversal(List<E> elements, Treeable<E> node){
