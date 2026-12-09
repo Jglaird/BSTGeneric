@@ -14,10 +14,10 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
     }
 
     //constructor: Root node constructed with value i
-    public BST(E val) 
+    public BST(E val)
     {
-        rootNode = new BstNode(val); 
-        
+        rootNode = new BstNode(val);
+
         //NOTE:  Really we should not be using the specific BSTNode class here.
         //Instead, we could accept a NODE Type as a generic parameter.  Then, we could
         //use the generic parameter to get an instance of that class - but this might
@@ -32,8 +32,8 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
             String line = myFile.nextLine();
             E value = (E)(Integer)(Integer.parseInt(line));
             addNode(value); //add node will set the root node value if necessary
-        }  
-        myFile.close();        
+        }
+        myFile.close();
     }
 
     //adds a new Node with value i to the BST.  maintains correct value for levels
@@ -64,8 +64,8 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
                 }
                 else { //keep looking right
                     currentNode = currentNode.getRight();
-                     System.out.println("moving right");
-                    }
+                    System.out.println("moving right");
+                }
             }
             else if (item.compareTo(currentNode.getValue()) < 0)
             { //look down the left branch
@@ -77,8 +77,8 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
                 }
                 else { //keep looking left
                     currentNode = currentNode.getLeft();
-                     System.out.println("moving left");
-                    }
+                    System.out.println("moving left");
+                }
             }
             else throw new IllegalArgumentException(item + " is alreaady in the BST and cannot be added.");
         }while(!finished);
@@ -88,7 +88,48 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
     // recalculates levels
     public void removeNode(E item)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");       
+        if (item == null || rootNode == null)
+        {
+            return;
+        }
+
+        Treeable<E> target = findNode(item);
+        if (target == null)
+        {
+            return;
+        }
+
+        Treeable<E> left = target.getLeft();
+        Treeable<E> right = target.getRight();
+
+        if (left != null && right != null)
+        {
+            Treeable<E> minNode = right;
+            while (minNode.getLeft() != null)
+            {
+                minNode = minNode.getLeft();
+            }
+            E minVal = minNode.getValue();
+            removeNode(minVal);
+            target.setValue(minVal);
+            return;
+        }
+
+        Treeable<E> replacement = (left != null) ? left : right;
+        Treeable<E> parent = parentOf(target);
+
+        if (parent == null)
+        {
+            rootNode = replacement;
+        }
+        else if (parent.getLeft() == target)
+        {
+            parent.setLeft(replacement);
+        }
+        else if (parent.getRight() == target)
+        {
+            parent.setRight(replacement);
+        }
     }
     //returns parent BstNode of given BstNode.
     private Treeable<E> parentOf(Treeable<E> child)
@@ -98,7 +139,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         while(currentNode != null)
         {
             if(child.getValue().equals(currentNode.getValue()))
-                return parent; 
+                return parent;
             else if(child.getValue().compareTo(currentNode.getValue()) > 0)
             {
                 parent = currentNode;
@@ -112,7 +153,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         }
         return null;
     }
-    
+
     public int height()
     {
         throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
@@ -136,7 +177,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
                 return 1 + leftLevels;
             else
                 return 1 + rightLevels;
-        }       
+        }
     }
 
     public ArrayList<E> inOrderList()
@@ -200,7 +241,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         int levels = calculateLevels();
         for (int i=0; i<levels; i++)
         {
-            addLevelToLevelOrderList(levelOrder, rootNode, i); 
+            addLevelToLevelOrderList(levelOrder, rootNode, i);
         }
         return levelOrder;
     }
@@ -212,18 +253,18 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
             for(int i=0; i<Math.pow(2,distanceToGo); i++)
                 levelOrder.add(null);
         }
-        else if (distanceToGo == 0) 
+        else if (distanceToGo == 0)
             levelOrder.add((E)(start.getValue()));
-        else if (distanceToGo > 0) 
-        { 
-            addLevelToLevelOrderList(levelOrder, start.getLeft(), distanceToGo-1); 
+        else if (distanceToGo > 0)
+        {
+            addLevelToLevelOrderList(levelOrder, start.getLeft(), distanceToGo-1);
             addLevelToLevelOrderList(levelOrder, start.getRight(), distanceToGo-1);
-        } 
+        }
     }
 
     // Prints level order of tree, one level per line, with appropriate spacing between nodes on a level
-    public void printLevelOrder() 
-    {  
+    public void printLevelOrder()
+    {
         ArrayList<E> levelOrderList = levelOrderList();
         for (int level=0; level<calculateLevels(); level++)
         {
@@ -240,8 +281,8 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
             }
             System.out.println();
         }
-    } 
-    
+    }
+
     //private method returns a String with num spaces
     private String spaces(int level)
     {
@@ -284,7 +325,7 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         if(currentNode.getRight() != null)
             traverseAndPrint(currentNode.getRight());
     }
-    
+
     public boolean isBalanced(){
         return isBalanced(rootNode);
     }
@@ -299,9 +340,30 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
     }
 
     //returns the BstNode that contains a given value, or unll if no such BstNode exists
-    public Treeable findNode(E item)
+    public Treeable<E> findNode(E item)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
+        if (item == null)
+        {
+            return null;
+        }
+        Treeable<E> current = rootNode;
+        while (current != null)
+        {
+            int cmp = item.compareTo(current.getValue());
+            if (cmp == 0)
+            {
+                return current;
+            }
+            else if (cmp < 0)
+            {
+                current = current.getLeft();
+            }
+            else
+            {
+                current = current.getRight();
+            }
+        }
+        return null;
     }
 
     public ArrayList<E> range(E lowBound, E highBound)
@@ -339,13 +401,13 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
 
     public String pathToNode(E i)
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST"); 
+        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
     }
 
     //return the number of nodes in the BST
     public int size()
     {
-        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST"); 
+        throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
     }
 
     public void rebalance()
@@ -356,14 +418,14 @@ public class BST<E extends Comparable<E>/*, T extends Treeable<E>*/>
         BST newBST = new BST();
         newBST.bstFromList(inOrderList, start, end);
         rootNode = newBST.rootNode;
-    } 
+    }
 
-    
+
     //adds the values from ArrayList<E> values starting at position start and going to position end, to the BST
     private void bstFromList(ArrayList<E> values, int start, int end)
     {
         throw new UnsupportedOperationException("not implemented.  Please implement this method in BST");
-    }  
+    }
 
     public E minValue()
     {
